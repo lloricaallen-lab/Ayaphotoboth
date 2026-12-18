@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kitty Photobooth | Cute Free Online Photobooth</title>
+  <meta name="description" content="Take cute photobooth-style photo strips online. Pick a layout, add pink frames, bows and stickers, then download your strip. No sign-up, nothing is uploaded.">
+  <meta name="theme-color" content="#ffb3cf">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Reusable red bow icon -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="bow" viewBox="0 0 64 40">
+      <path d="M32 20C20 2 2 4 4 20C2 36 20 38 32 20Z" fill="#ef3b6a" stroke="#b8173a" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M32 20C44 2 62 4 60 20C62 36 44 38 32 20Z" fill="#ef3b6a" stroke="#b8173a" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="16" cy="13" rx="6" ry="3" fill="#fff" opacity=".35" transform="rotate(-20 16 13)"/>
+      <ellipse cx="48" cy="13" rx="6" ry="3" fill="#fff" opacity=".35" transform="rotate(20 48 13)"/>
+      <circle cx="32" cy="20" r="6.5" fill="#ff6b88" stroke="#b8173a" stroke-width="2"/>
+    </symbol>
+  </svg>
+
+  <div class="floaties" id="floaties" aria-hidden="true"></div>
+  <div class="ring" id="ring" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" id="brandLink" aria-label="Kitty Photobooth home">
+      <svg class="bow-ico" viewBox="0 0 64 40" aria-hidden="true"><use href="#bow"/></svg>
+      <span>Kitty Photobooth</span>
+    </a>
+    <button class="icon-btn" id="homeBtn" type="button" aria-label="Go home">🏠</button>
+  </header>
+
+  <main>
+
+    <!-- ============ HOME ============ -->
+    <section class="screen active" id="screen-home">
+      <div class="hero card">
+        <svg class="hero-bow" viewBox="0 0 64 40" aria-hidden="true"><use href="#bow"/></svg>
+        <h1>Kitty Photobooth</h1>
+        <p class="lead">Pose, giggle and snap. Turn a few shots into a pink little photo strip you can decorate and keep.</p>
+        <button class="btn btn-primary btn-big" type="button" data-go="layout">Start photobooth 📸</button>
+        <ul class="chips">
+          <li>🔒 Photos never leave your device</li>
+          <li>📱 Works on phone and desktop</li>
+          <li>🎀 Cute frames and stickers</li>
+        </ul>
+      </div>
+
+      <h2 class="section-title">How it works</h2>
+      <div class="steps">
+        <article class="card step"><span class="step-num">1</span><h3>Pick a layout</h3><p>Choose a strip, a 2×2 grid, a duo or a polaroid.</p></article>
+        <article class="card step"><span class="step-num">2</span><h3>Strike a pose</h3><p>Allow the camera and smile. Each shot has a 3-second countdown.</p></article>
+        <article class="card step"><span class="step-num">3</span><h3>Decorate</h3><p>Change the frame color and pattern, add a caption and drag on stickers.</p></article>
+        <article class="card step"><span class="step-num">4</span><h3>Download</h3><p>Save your strip as a high-quality PNG in one tap.</p></article>
+      </div>
+
+      <h2 class="section-title">Questions</h2>
+      <div class="faq">
+        <details class="card">
+          <summary>Do you store my photos?</summary>
+          <p>No. Everything happens in your browser. Photos are never uploaded or saved anywhere.</p>
+        </details>
+        <details class="card">
+          <summary>Can I use it on my phone?</summary>
+          <p>Yes. The page fits any screen size. On a phone, tap Flip to switch between the front and back camera.</p>
+        </details>
+        <details class="card">
+          <summary>The camera won't start. What do I do?</summary>
+          <p>Allow camera access when your browser asks. The camera only works on https:// sites or localhost. You can also tap Upload to use photos from your gallery.</p>
+        </details>
+        <details class="card">
+          <summary>Can I retake just one photo?</summary>
+          <p>Yes. Tap any photo in the row under the camera, then tap the retake button.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ LAYOUT ============ -->
+    <section class="screen" id="screen-layout">
+      <div class="screen-head">
+        <button class="btn btn-ghost" type="button" data-go="home">← Back</button>
+        <h2>Pick your layout</h2>
+      </div>
+      <div class="layout-grid" id="layoutGrid"></div>
+    </section>
+
+    <!-- ============ BOOTH ============ -->
+    <section class="screen" id="screen-booth">
+      <div class="screen-head">
+        <button class="btn btn-ghost" type="button" id="boothBack">← Layouts</button>
+        <h2>Strike a pose!</h2>
+      </div>
+
+      <div class="booth">
+        <div class="video-wrap" id="videoWrap">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas class="face-canvas" id="faceCanvas" aria-hidden="true"></canvas>
+          <div class="countdown" id="countdown" aria-live="assertive"></div>
+          <div class="cam-msg" id="camMsg" hidden>
+            <p id="camMsgText"></p>
+            <button class="btn btn-primary" type="button" id="retryCam">Try again</button>
+          </div>
+        </div>
+
+        <div class="slots" id="slots" aria-label="Your photos"></div>
+
+        <div class="filter-group">
+          <p class="row-label">Face accessories 🎀</p>
+          <div class="filters" id="accessories" role="radiogroup" aria-label="Face accessories"></div>
+        </div>
+
+        <div class="filter-group">
+          <p class="row-label">Color filter</p>
+          <div class="filters" id="filters" role="radiogroup" aria-label="Photo filter"></div>
+        </div>
+
+        <div class="tool-row">
+          <button class="btn btn-soft" type="button" id="ringBtn" aria-pressed="false">💡 Ring light</button>
+          <button class="btn btn-soft" type="button" id="flipBtn">🔄 Flip</button>
+          <label class="btn btn-soft" for="fileInput">🖼️ Upload</label>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        </div>
+
+        <div class="ring-colors" id="ringColors" hidden></div>
+
+        <div class="action-row">
+          <button class="btn btn-primary btn-big" type="button" id="startBtn">Start 📸</button>
+          <button class="btn btn-soft btn-big" type="button" id="doneBtn" hidden>Decorate ✨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EDIT ============ -->
+    <section class="screen" id="screen-edit">
+      <div class="screen-head">
+        <button class="btn btn-ghost" type="button" id="editBack">← Retake</button>
+        <h2>Make it cute ✨</h2>
+      </div>
+
+      <div class="edit-grid">
+        <div class="preview-col">
+          <div class="strip-wrap" id="stripWrap">
+            <canvas id="stripCanvas" aria-label="Your photo strip preview"></canvas>
+            <div class="sticker-layer" id="stickerLayer"></div>
+          </div>
+        </div>
+
+        <div class="panel-col">
+          <div class="panel card">
+            <h3>Frame color</h3>
+            <div class="swatches" id="swatches"></div>
+            <label class="custom-color">Custom color
+              <input type="color" id="customColor" value="#ffc2d9">
+            </label>
+          </div>
+
+          <div class="panel card">
+            <h3>Pattern</h3>
+            <div class="pills" id="patterns"></div>
+            <h3>Photo shape</h3>
+            <div class="pills" id="shapes"></div>
+          </div>
+
+          <div class="panel card">
+            <h3>Caption</h3>
+            <input class="text-input" type="text" id="captionInput" maxlength="28" placeholder="my kitty photobooth" autocomplete="off">
+            <label class="switch">
+              <input type="checkbox" id="dateToggle" checked>
+              <span>Show today's date</span>
+            </label>
+          </div>
+
+          <div class="panel card">
+            <h3>Stickers</h3>
+            <p class="hint">Tap a sticker to add it, then drag it onto your strip.</p>
+            <div class="stickers" id="stickerTray"></div>
+            <div class="sticker-actions">
+              <button class="btn btn-soft" type="button" id="stBigger">Bigger</button>
+              <button class="btn btn-soft" type="button" id="stSmaller">Smaller</button>
+              <button class="btn btn-soft" type="button" id="stDelete">Delete</button>
+              <button class="btn btn-soft" type="button" id="stClear">Clear all</button>
+            </div>
+          </div>
+
+          <div class="download-row">
+            <button class="btn btn-primary btn-big" type="button" id="downloadBtn">Download 💖</button>
+            <button class="btn btn-soft" type="button" id="startOver">Start over</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Made with 💖 using HTML, CSS and JavaScript</p>
+    <p class="fine">A fan-made, Hello Kitty-inspired project. Not affiliated with or endorsed by Sanrio.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
